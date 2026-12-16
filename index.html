@@ -189,8 +189,14 @@ button {
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
+    width: 100%;
+}
+
+.card {
+    min-width: 0;
+    overflow-wrap: break-word;
 }
 
 /* Карточки сна */
@@ -252,7 +258,10 @@ button {
 }
 
 .card-warning {
-    color: #e6b76b;
+    color: #ff7777;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 14px;
 }
 
 
@@ -417,23 +426,6 @@ footer {
     }
 }
 
-.card {
-    opacity: 1 !important;
-    animation: testAnimation 3s infinite alternate !important;
-}
-
-@keyframes testAnimation {
-    from {
-        transform: translateX(0) rotate(0deg);
-        border-color: red;
-    }
-
-    to {
-        transform: translateX(30px) rotate(5deg);
-        border-color: cyan;
-    }
-}
-
 </style>
 
 
@@ -542,6 +534,13 @@ adviceText.textContent =
 let timerInterval = null;
 let currentSchedule = [];
 
+// Восстанавливаем последнее время пробуждения
+const savedWakeTime = localStorage.getItem("sleepcycleWakeTime");
+
+if (savedWakeTime) {
+    document.getElementById("wakeTime").value = savedWakeTime;
+}
+
 function formatTime(totalMinutes) {
     totalMinutes = (totalMinutes + 1440) % 1440;
 
@@ -572,7 +571,7 @@ function calculateSleep() {
         wake.setDate(wake.getDate() + 1);
     }
 
-  const cycles = [6, 5, 4, 3];
+  const cycles = [6, 5, 4, 3, 2, 1];
 
 const possibleBedtimes = cycles
     .map(count => {
@@ -625,7 +624,7 @@ const possibleBedtimes = cycles
             const card = document.createElement("article");
 
             card.className = "card" +
-                (item.duration >= 8 ? " best" : "");
+    (item.duration >= 8 && item.duration <= 10 ? " best" : "");
 
             card.innerHTML = `
                 <div class="card-meta">
@@ -637,6 +636,13 @@ const possibleBedtimes = cycles
                 <div class="card-desc">
                     ${item.description}
                 </div>
+                ${item.duration < 8 ? `
+                <div class="card-warning">
+                    ${item.cycles <= 2
+                        ? "Очень не рекомендуется"
+                        : "Недостаточно сна"}
+                </div>
+            ` : ""}
             `;
 
             cards.appendChild(card);
@@ -667,6 +673,7 @@ const possibleBedtimes = cycles
 
 
 // Таймер до ближайшего подходящего времени сна
+
 function startTimer(targetTimestamp) {
     if (timerInterval) {
         clearInterval(timerInterval);
@@ -676,11 +683,11 @@ function startTimer(targetTimestamp) {
         const difference = targetTimestamp - Date.now();
 
         if (difference <= 0) {
-            document.getElementById("timer").textContent = "00:00:00";
             clearInterval(timerInterval);
             timerInterval = null;
 
-            // Пересчитываем варианты после наступления времени отбоя
+            document.getElementById("timer").textContent = "00:00:00";
+
             calculateSleep();
             return;
         }
@@ -704,9 +711,25 @@ function startTimer(targetTimestamp) {
 }
 
 
+
 // Пересчёт при изменении времени пробуждения
 document.getElementById("wakeTime").addEventListener("change", () => {
     if (document.getElementById("results").classList.contains("show")) {
+        calculateSleep();
+    }
+});
+
+// Проверка расписания при возвращении на страницу
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+
+    if (!document.getElementById("results").classList.contains("show")) {
+        return;
+    }
+
+    const nextBedtime = currentSchedule[0]?.bedtimeTimestamp;
+
+    if (nextBedtime && nextBedtime <= Date.now()) {
         calculateSleep();
     }
 });
@@ -790,6 +813,16 @@ function downloadImage(blob) {
 
     URL.revokeObjectURL(url);
 }
+
+// Проверяем актуальность расписания при загрузке
+window.addEventListener("load", () => {
+    const savedSchedule = localStorage.getItem("sleepcycleSchedule");
+
+    if (savedSchedule && savedWakeTime) {
+        calculateSleep();
+    }
+});
+
 </script>
 
 
