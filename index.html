@@ -267,11 +267,16 @@ button {
 /* Выбранная карточка */
 .card.selected {
     border-color: var(--cyan);
+
     box-shadow:
         0 0 15px rgba(69, 230, 208, 0.2),
         0 0 35px rgba(69, 230, 208, 0.12);
 
-    transform: translateY(-8px);
+    translate: 0 -8px;
+    transition:
+        translate 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
 }
 
 /* Кнопка выбора */
@@ -625,80 +630,75 @@ const possibleBedtimes = cycles
     .sort((a, b) => a.bedtime - b.bedtime);
     const cards = document.getElementById("cards");
 
-    currentSchedule = [];
-    cards.innerHTML = "";
 
-    possibleBedtimes.forEach(item => {
-        currentSchedule.push({
-            cycles: item.cycles,
+currentSchedule.forEach(item => {
+    const card = document.createElement("article");
 
-            bedtime: item.bedtime.toLocaleTimeString("ru-RU", {
-                hour: "2-digit",
-                minute: "2-digit"
-            }),
+    card.className = "card" +
+        (item.duration >= 8 && item.duration <= 10 ? " best" : "");
 
-            bedtimeTimestamp: item.bedtime.getTime(),
-            duration: item.duration,
+    card.innerHTML = `
+        <div class="card-meta">
+            ${item.cycles} циклов · ${item.duration} часов сна
+        </div>
 
-            description: "Около " + item.duration + " часов сна."
+        <div class="card-time">${item.bedtime}</div>
+
+        <div class="card-desc">
+            ${item.description}
+        </div>
+
+        <button class="card-select" type="button">
+            Выбрать
+        </button>
+
+        ${item.duration < 8 ? `
+            <div class="card-warning">
+                ${item.cycles <= 2
+                    ? "Очень не рекомендуется"
+                    : "Недостаточно сна"}
+            </div>
+        ` : ""}
+    `;
+
+    cards.appendChild(card);
+
+    const selectButton = card.querySelector(".card-select");
+
+    card.addEventListener("click", () => {
+        document.querySelectorAll(".card").forEach(otherCard => {
+            otherCard.classList.remove("selected");
         });
+
+        card.classList.add("selected");
     });
 
-    if (currentSchedule.length === 0) {
-        cards.textContent =
-            "Все рассчитанные варианты уже прошли. Постарайся лечь спать как можно скорее.";
+    selectButton.addEventListener("click", event => {
+        event.stopPropagation();
 
-        if (timerInterval) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-        }
-
-        document.getElementById("timer").textContent = "00:00:00";
-    } else {
-        currentSchedule.forEach(item => {
-            const card = document.createElement("article");
-
-            card.className = "card" +
-    (item.duration >= 8 && item.duration <= 10 ? " best" : "");
-
-            card.innerHTML = `
-                <div class="card-meta">
-                    ${item.cycles} циклов · ${item.duration} часов сна
-                </div>
-
-                <div class="card-time">${item.bedtime}</div>
-
-                <div class="card-desc">
-                    ${item.description}
-                </div>
-                <button class="card-select" type="button">
-                    Выбрать
-                </button>
-                ${item.duration < 8 ? `
-                <div class="card-warning">
-                    ${item.cycles <= 2
-                        ? "Очень не рекомендуется"
-                        : "Недостаточно сна"}
-                </div>
-            ` : ""}
-            `;
-
-            cards.appendChild(card);
-
-            card.addEventListener("click", () => {
-                document.querySelectorAll(".card").forEach(item => {
-                    item.classList.remove("selected");
-                });
-
-                card.classList.add("selected");
-            });
-
-            requestAnimationFrame(() => {
-                card.classList.add("card-enter");
-            });
+        document.querySelectorAll(".card").forEach(otherCard => {
+            otherCard.classList.remove("selected");
         });
 
-        const firstBedtime = currentSchedule[0].bedtimeTimestamp;
+        card.classList.add("selected");
+
+        startTimer(item.bedtimeTimestamp);
+
+        document.querySelector(".timer-label").textContent =
+            "ДО ВЫБРАННОГО ВРЕМЕНИ ОТБОЯ";
+
+        document.querySelectorAll(".card-select").forEach(button => {
+            button.textContent = "Выбрать";
+        });
+
+        selectButton.textContent = "Выбрано ✓";
+    });
+
+    requestAnimationFrame(() => {
+        card.classList.add("card-enter");
+    });
+});
+
         startTimer(firstBedtime);
     }
 
@@ -715,7 +715,7 @@ const possibleBedtimes = cycles
         "sleepcycleSchedule",
         JSON.stringify(currentSchedule)
     );
-}
+
 
 
 // Таймер до ближайшего подходящего времени сна
