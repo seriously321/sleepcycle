@@ -671,6 +671,9 @@ const possibleBedtimes = cycles
                 <div class="card-desc">
                     ${item.description}
                 </div>
+                <button class="card-select" type="button">
+                    Выбрать
+                </button>
                 ${item.duration < 8 ? `
                 <div class="card-warning">
                     ${item.cycles <= 2
@@ -681,6 +684,14 @@ const possibleBedtimes = cycles
             `;
 
             cards.appendChild(card);
+
+            card.addEventListener("click", () => {
+                document.querySelectorAll(".card").forEach(item => {
+                    item.classList.remove("selected");
+                });
+
+                card.classList.add("selected");
+            });
 
             requestAnimationFrame(() => {
                 card.classList.add("card-enter");
