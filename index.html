@@ -258,7 +258,8 @@ button {
 
 /* Кнопка выбора */
 .card-select {
-    display: none;
+    display: block;
+    visibility: hidden;
     width: 100%;
     margin-top: 18px;
     padding: 12px;
@@ -274,7 +275,7 @@ button {
 }
 
 .card.selected .card-select {
-    display: block;
+    visibility: visible;
 }
 
 .card-select:hover {
