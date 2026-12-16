@@ -187,13 +187,122 @@
         margin-bottom: 23px;
     }
 
+
 .cards {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
     position: relative;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    perspective: 1000px;
+    isolation: isolate;
+}
+
+#cards .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 22px;
+    overflow: hidden;
+
+    transform-origin: top center;
+    transition:
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.7s ease,
+        filter 0.7s ease,
+        border-color 0.7s ease,
+        box-shadow 0.7s ease;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+#cards .card.active-card {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+    z-index: 10;
+    pointer-events: auto;
+
+    border-color: var(--cyan);
+    box-shadow: 0 0 25px rgba(69, 230, 208, 0.2);
+}
+
+#cards .card:not(.active-card) {
+    opacity: 0.35;
+    filter: blur(3px);
+    pointer-events: none;
+}
+
+.card.best {
+    border-color: rgba(69,230,208,.5);
+    background: linear-gradient(140deg, #12302f, #101a29 65%);
+}
+
+.card.best::after {
+    content: "РЕКОМЕНДУЕМ";
+    position: absolute;
+    top: 17px;
+    right: 15px;
+    color: var(--cyan);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.card-time {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 12px 0;
+    letter-spacing: -1px;
+}
+
+.card-meta {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.card-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #b6c5d6;
+}
+
+.card-warning {
+    color: #ff5555;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 14px;
+    animation: warningPulse 2s ease-in-out infinite;
+}
+
+.card-select {
+    display: block;
+    visibility: hidden;
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--cyan);
+    color: #07151a;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.card.selected .card-select {
+    visibility: visible;
+}
+
+.card.selected {
+    border-color: var(--cyan);
+    box-shadow: 0 0 25px rgba(69, 230, 208, 0.2);
 }
 
 .card-navigation {
@@ -218,283 +327,23 @@
     color: #07151a;
 }
 
-
-
-
-    /* Едва заметное движение */
-    .card.best {
-        border-color: rgba(69,230,208,.5);
-        background: linear-gradient(140deg, #12302f, #101a29 65%);
+@keyframes warningPulse {
+    0%, 100% {
+        text-shadow: 0 0 3px rgba(255, 70, 70, 0.2);
+        opacity: 0.85;
     }
-
-    .card.best::after {
-        content: "РЕКОМЕНДУЕМ";
-        position: absolute;
-        top: 17px;
-        right: 15px;
-        color: var(--cyan);
-        font-size: 9px;
-        letter-spacing: 1px;
+    50% {
+        text-shadow: 0 0 7px rgba(255, 70, 70, 0.65);
+        opacity: 1;
     }
-
-    .card-time {
-        font-size: 30px;
-        font-weight: 800;
-        margin: 12px 0;
-        letter-spacing: -1px;
-    }
-
-    .card-meta {
-        color: var(--muted);
-        font-size: 12px;
-        margin-bottom: 15px;
-    }
-
-    .card-desc {
-        font-size: 13px;
-        line-height: 1.6;
-        color: #b6c5d6;
-    }
-
-        .card-warning {
-            color: #ff5555;
-            font-size: 12px;
-            font-weight: 700;
-            margin-top: 14px;
-
-            animation: warningPulse 2s ease-in-out infinite;
-        }
-
-        @keyframes warningPulse {
-            0%, 100% {
-                text-shadow: 0 0 3px rgba(255, 70, 70, 0.2);
-                opacity: 0.85;
-            }
-
-            50% {
-                text-shadow:
-                    0 0 7px rgba(255, 70, 70, 0.65),
-                    0 0 14px rgba(255, 70, 70, 0.25);
-                opacity: 1;
-            }
-        }
-
-    /* Выбранная карточка */
-    .card.selected {
-        border-color: var(--cyan);
-
-        box-shadow:
-            0 0 15px rgba(69, 230, 208, 0.2),
-            0 0 35px rgba(69, 230, 208, 0.12);
-
-        translate: 0 -8px;
-        margin-bottom: 8px;
-        z-index: 2;
-
-        transition:
-            translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-            border-color 0.6s ease,
-            box-shadow 0.6s ease;
-    }
-
-    /* Кнопка выбора */
-    .card-select {
-        display: block;
-        visibility: hidden;
-        width: 100%;
-        margin-top: 18px;
-        padding: 12px;
-        border-radius: 10px;
-
-        background: var(--cyan);
-        color: #07151a;
-
-        font-weight: 700;
-        font-size: 13px;
-
-        cursor: pointer;
-    }
-
-    .card.selected .card-select {
-        visibility: visible;
-    }
-
-    .card-select:hover {
-        background: #8ffff0;
-    }
-
-    .timer-panel {
-        margin-top: 35px;
-        padding: 25px;
-        background: var(--panel2);
-        border: 1px solid var(--border);
-        border-radius: 17px;
-        text-align: center;
-    }
-
-    .timer-label {
-        color: var(--muted);
-        font-size: 12px;
-        letter-spacing: 1px;
-    }
-
-    .timer {
-        font-size: clamp(28px, 6vw, 42px);
-        color: var(--cyan);
-        font-weight: 800;
-        margin-top: 12px;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .share {
-        display: block;
-        width: 100%;
-        margin-top: 18px;
-        padding: 16px;
-        border-radius: 12px;
-        color: white;
-        background: linear-gradient(100deg, #7454d9, #9b72ff);
-    }
-
-    .share:hover {
-        filter: brightness(1.15);
-        transform: translateY(-2px);
-    }
-
-    .note {
-        margin-top: 22px;
-        color: var(--muted);
-        font-size: 11px;
-        line-height: 1.7;
-        text-align: center;
-    }
-
-    .notification-panel {
-        margin-top: 20px;
-        padding: 25px;
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 17px;
-    }
-
-    .notification-panel .section-title {
-        margin-bottom: 12px;
-    }
-
-    .notification-panel .card-desc {
-        margin-bottom: 15px;
-    }
-
-    footer {
-        margin-top: 85px;
-        text-align: center;
-        color: #52647a;
-        font-size: 11px;
-    }
-
-    /* Мобильная версия */
-    @media(max-width: 600px) {
-        header {
-            margin-bottom: 65px;
-        }
-
-        .input-row {
-            flex-direction: column;
-        }
-
-        .calculate {
-            padding: 16px;
-        }
-
-        .cards {
-            grid-template-columns: 1fr;
-        }
-
-        .card.best::after {
-            font-size: 8px;
-        }
-    }
-
-    /* Уменьшение движения по настройкам устройства */
-    @media (prefers-reduced-motion: reduce) {
-        .card {
-            animation: none;
-            opacity: 1;
-            transform: none;
-            translate: none;
-        }
-
-        .results.show {
-            animation: none;
-        }
-    }
-
-    .card {
-        width: 100%;
-        max-width: 560px;
-        min-width: 0;
-        overflow-wrap: break-word;
-
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 17px;
-        padding: 22px;
-        position: relative;
-        overflow: hidden;
-
-        opacity: 0;
-        translate: 0 25px;
-
-        transition:
-            translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-            border-color 0.6s ease,
-            box-shadow 0.6s ease;
-    }
-
-    .card.card-enter {
-        animation: cardEnter 2s ease-in-out both;
-        animation-delay: calc(var(--card-index) * 0.8s);
-    }
-
-    @keyframes cardEnter {
-        from {
-            opacity: 0;
-        }
-
-        to {
-            opacity: 1;
-        }
-    }
-
-    @keyframes cardDrift {
-        0%, 100% {
-            translate: 0 0;
-        }
-
-        25% {
-            translate: 1.5px -1.5px;
-        }
-
-        50% {
-            translate: 0 -2px;
-        }
-
-        75% {
-            translate: -1.5px -1px;
-        }
-    }
-
-    @media (hover: hover) {
-        .card:hover {
-            border-color: var(--cyan);
-            box-shadow: 0 10px 35px rgba(69, 230, 208, 0.15);
-        }
-    }
-
-    .card-warning {
-    color: red !important;
-    font-size: 20px !important;
 }
+
+@media (max-width: 600px) {
+    .cards {
+        width: 100%;
+    }
+}
+
     </style>
 
 
@@ -605,8 +454,7 @@
     adviceText.textContent =
         adviceList[Math.floor(Math.random() * adviceList.length)];
 
-    let timerInterval = null;
-    let currentSchedule = [];
+    let activeCardIndex = 0;
 
     // Восстанавливаем последнее время пробуждения
     const savedWakeTime = localStorage.getItem("sleepcycleWakeTime");
@@ -625,6 +473,37 @@
             String(minutes).padStart(2, "0");
     }
 
+function showCard(index) {
+    const cards = document.querySelectorAll("#cards .card");
+
+    if (!cards.length) return;
+
+    activeCardIndex = (index + cards.length) % cards.length;
+
+    cards.forEach((card, i) => {
+        const offset = (i - activeCardIndex + cards.length) % cards.length;
+
+        card.classList.toggle("active-card", offset === 0);
+
+        const scale = Math.max(0.78, 1 - offset * 0.045);
+        const opacity = Math.max(0.12, 0.42 - offset * 0.055);
+        const blur = Math.min(5, offset * 1.1);
+
+        card.style.transform =
+            `translateY(${offset * 19}px) scale(${scale})`;
+
+        card.style.opacity = offset === 0 ? "1" : String(opacity);
+        card.style.filter = offset === 0 ? "blur(0)" : `blur(${blur}px)`;
+        card.style.zIndex = String(cards.length - offset);
+        card.style.pointerEvents = offset === 0 ? "auto" : "none";
+    });
+
+    const activeCard = cards[activeCardIndex];
+    const visibleStack = Math.min(cards.length - 1, 5);
+
+    document.getElementById("cards").style.height =
+        `${activeCard.offsetHeight + visibleStack * 19 + 15}px`;
+}
 
     function calculateSleep() {
         const input = document.getElementById("wakeTime").value;
@@ -637,11 +516,14 @@
         const [hours, minutes] = input.split(":").map(Number);
 
         const now = new Date();
-        const wake = new Date(now);
-
+        console.log("СЕЙЧАС:", now.toString());
+console.log("ТАЙМЗОНА:", Intl.DateTimeFormat().resolvedOptions().timeZone);
+        const wake = new Date();
         wake.setHours(hours, minutes, 0, 0);
 
-        if (wake <= now) {
+        // Если время пробуждения уже наступило,
+        // значит, речь о следующем дне.
+        if (wake.getTime() <= now.getTime()) {
             wake.setDate(wake.getDate() + 1);
         }
 
@@ -663,6 +545,13 @@
         })
         .filter(item => item.bedtime > now)
         .sort((a, b) => b.duration - a.duration);
+        console.log("АКТИВНАЯ ФУНКЦИЯ:", new Date().toString());
+
+console.table(possibleBedtimes.map(item => ({
+    bedtime: item.bedtime.toLocaleString("ru-RU"),
+    future: item.bedtime > now
+})));
+        console.log("РАССЧИТАННЫЕ ВАРИАНТЫ:", possibleBedtimes);
 
     // Заполняем расписание
     currentSchedule = possibleBedtimes.map(item => ({
@@ -732,6 +621,7 @@
 
             selectButton.addEventListener("click", event => {
                 event.stopPropagation();
+                alert("Кнопка нажата");
 
                 document.querySelectorAll(".card").forEach(otherCard => {
                     otherCard.classList.remove("selected");
@@ -756,7 +646,17 @@
             });
         });
 
+        activeCardIndex = 0;
+        showCard(0);
+
         startTimer(currentSchedule[0].bedtimeTimestamp);
+        document.getElementById("prevCard").addEventListener("click", () => {
+    showCard(activeCardIndex - 1);
+});
+
+document.getElementById("nextCard").addEventListener("click", () => {
+    showCard(activeCardIndex + 1);
+});
     }
 
         
