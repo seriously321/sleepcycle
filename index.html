@@ -610,7 +610,8 @@ function calculateSleep() {
         wake.setDate(wake.getDate() + 1);
     }
 
-  const cycles = [6, 5, 4, 3, 2, 1];
+
+const cycles = [6, 5, 4, 3, 2, 1];
 
 const possibleBedtimes = cycles
     .map(count => {
@@ -625,82 +626,105 @@ const possibleBedtimes = cycles
             duration: sleepMinutes / 60
         };
     })
-    
     .filter(item => item.bedtime > now)
     .sort((a, b) => a.bedtime - b.bedtime);
-    const cards = document.getElementById("cards");
 
+// Заполняем расписание
+currentSchedule = possibleBedtimes.map(item => ({
+    cycles: item.cycles,
+    bedtime: item.bedtime.toLocaleTimeString("ru-RU", {
+        hour: "2-digit",
+        minute: "2-digit"
+    }),
+    bedtimeTimestamp: item.bedtime.getTime(),
+    duration: item.duration,
+    description: "Около " + item.duration + " часов сна."
+}));
 
-currentSchedule.forEach(item => {
-    const card = document.createElement("article");
+const cards = document.getElementById("cards");
+cards.innerHTML = "";
 
-    card.className = "card" +
-        (item.duration >= 8 && item.duration <= 10 ? " best" : "");
-
-    card.innerHTML = `
-        <div class="card-meta">
-            ${item.cycles} циклов · ${item.duration} часов сна
-        </div>
-
-        <div class="card-time">${item.bedtime}</div>
-
-        <div class="card-desc">
-            ${item.description}
-        </div>
-
-        <button class="card-select" type="button">
-            Выбрать
-        </button>
-
-        ${item.duration < 8 ? `
-            <div class="card-warning">
-                ${item.cycles <= 2
-                    ? "Очень не рекомендуется"
-                    : "Недостаточно сна"}
-            </div>
-        ` : ""}
+if (currentSchedule.length === 0) {
+    cards.innerHTML = `
+        <p class="card-desc">
+            Все рассчитанные варианты уже прошли.
+            Постарайся лечь спать как можно скорее.
+        </p>
     `;
 
-    cards.appendChild(card);
+    document.getElementById("timer").textContent = "00:00:00";
+} else {
 
-    const selectButton = card.querySelector(".card-select");
+    currentSchedule.forEach(item => {
+        const card = document.createElement("article");
 
-    card.addEventListener("click", () => {
-        document.querySelectorAll(".card").forEach(otherCard => {
-            otherCard.classList.remove("selected");
+        card.className = "card" +
+            (item.duration >= 8 && item.duration <= 10 ? " best" : "");
+
+        card.innerHTML = `
+            <div class="card-meta">
+                ${item.cycles} циклов · ${item.duration} часов сна
+            </div>
+
+            <div class="card-time">${item.bedtime}</div>
+
+            <div class="card-desc">${item.description}</div>
+
+            <button class="card-select" type="button">
+                Выбрать
+            </button>
+
+            ${item.duration < 8 ? `
+                <div class="card-warning">
+                    ${item.cycles <= 2
+                        ? "Очень не рекомендуется"
+                        : "Недостаточно сна"}
+                </div>
+            ` : ""}
+        `;
+
+        cards.appendChild(card);
+
+        const selectButton = card.querySelector(".card-select");
+
+        card.addEventListener("click", () => {
+            document.querySelectorAll(".card").forEach(otherCard => {
+                otherCard.classList.remove("selected");
+            });
+
+            card.classList.add("selected");
         });
 
-        card.classList.add("selected");
-    });
+        selectButton.addEventListener("click", event => {
+            event.stopPropagation();
 
-    selectButton.addEventListener("click", event => {
-        event.stopPropagation();
+            document.querySelectorAll(".card").forEach(otherCard => {
+                otherCard.classList.remove("selected");
+            });
 
-        document.querySelectorAll(".card").forEach(otherCard => {
-            otherCard.classList.remove("selected");
+            card.classList.add("selected");
+
+            startTimer(item.bedtimeTimestamp);
+
+            document.querySelector(".timer-label").textContent =
+                "ДО ВЫБРАННОГО ВРЕМЕНИ ОТБОЯ";
+
+            document.querySelectorAll(".card-select").forEach(button => {
+                button.textContent = "Выбрать";
+            });
+
+            selectButton.textContent = "Выбрано ✓";
         });
 
-        card.classList.add("selected");
-
-        startTimer(item.bedtimeTimestamp);
-
-        document.querySelector(".timer-label").textContent =
-            "ДО ВЫБРАННОГО ВРЕМЕНИ ОТБОЯ";
-
-        document.querySelectorAll(".card-select").forEach(button => {
-            button.textContent = "Выбрать";
+        requestAnimationFrame(() => {
+            card.classList.add("card-enter");
         });
-
-        selectButton.textContent = "Выбрано ✓";
     });
 
-    requestAnimationFrame(() => {
-        card.classList.add("card-enter");
-    });
-});
+    startTimer(currentSchedule[0].bedtimeTimestamp);
+}
 
-        startTimer(firstBedtime);
-    }
+    
 
     document.getElementById("results").classList.add("show");
 
@@ -716,7 +740,7 @@ currentSchedule.forEach(item => {
         JSON.stringify(currentSchedule)
     );
 
-
+}
 
 // Таймер до ближайшего подходящего времени сна
 
