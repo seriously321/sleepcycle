@@ -1,902 +1,896 @@
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SleepCycle — твой ритм сна</title>
+    <!DOCTYPE html>
+    <html lang="ru">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SleepCycle — твой ритм сна</title>
 
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root {
-    --bg: #080d16;
-    --panel: #101a29;
-    --panel2: #142235;
-    --cyan: #45e6d0;
-    --purple: #9875ff;
-    --text: #edf5ff;
-    --muted: #8293a8;
-    --border: rgba(130,160,190,.15);
-}
+    :root {
+        --bg: #080d16;
+        --panel: #101a29;
+        --panel2: #142235;
+        --cyan: #45e6d0;
+        --purple: #9875ff;
+        --text: #edf5ff;
+        --muted: #8293a8;
+        --border: rgba(130,160,190,.15);
+    }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
 
-body {
-    min-height: 100vh;
-    background:
-        radial-gradient(ellipse at 50% 0%, #142d42 0%, transparent 50%),
-        var(--bg);
-    color: var(--text);
-    font-family: Inter, sans-serif;
-    padding: 28px 18px 50px;
-}
+    body {
+        min-height: 100vh;
+        background:
+            radial-gradient(ellipse at 50% 0%, #142d42 0%, transparent 50%),
+            var(--bg);
+        color: var(--text);
+        font-family: Inter, sans-serif;
+        padding: 28px 18px 50px;
+    }
 
-.container {
-    max-width: 950px;
-    margin: auto;
-}
+    .container {
+        max-width: 950px;
+        margin: auto;
+    }
 
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 90px;
-}
-
-.logo {
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: -1px;
-}
-
-.logo span {
-    color: var(--cyan);
-}
-
-.status {
-    color: var(--cyan);
-    font-size: 11px;
-    letter-spacing: 2px;
-}
-
-.hero {
-    text-align: center;
-    margin-bottom: 45px;
-}
-
-.tag {
-    color: var(--cyan);
-    font-size: 11px;
-    letter-spacing: 3px;
-    margin-bottom: 22px;
-}
-
-h1 {
-    font-size: clamp(30px, 6vw, 52px);
-    letter-spacing: -2px;
-    margin-bottom: 15px;
-}
-
-.subtitle {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.7;
-}
-
-.input-panel {
-    max-width: 560px;
-    margin: auto;
-    background: rgba(16,26,41,.85);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 27px;
-    box-shadow: 0 15px 60px #0005;
-}
-
-label {
-    display: block;
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.input-row {
-    display: flex;
-    gap: 12px;
-}
-
-input {
-    min-width: 0;
-    flex: 1;
-    background: #080f1c;
-    border: 1px solid var(--border);
-    color: white;
-    padding: 16px;
-    border-radius: 12px;
-    font: inherit;
-    font-size: 22px;
-    outline: none;
-    color-scheme: dark;
-}
-
-input:focus {
-    border-color: var(--cyan);
-}
-
-button {
-    border: none;
-    cursor: pointer;
-    font: inherit;
-    font-weight: 700;
-    transition: .2s;
-}
-
-.calculate {
-    background: var(--cyan);
-    color: #07151a;
-    padding: 0 23px;
-    border-radius: 12px;
-}
-
-.calculate:hover {
-    background: #8ffff0;
-    transform: translateY(-2px);
-}
-
-.advice {
-    margin: 28px auto 0;
-    max-width: 560px;
-    padding: 17px 20px;
-    background: rgba(152,117,255,.08);
-    border: 1px solid rgba(152,117,255,.2);
-    border-radius: 14px;
-    color: #c5b7ff;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.advice strong {
-    color: var(--purple);
-}
-
-.results {
-    margin-top: 65px;
-    display: none;
-}
-
-.results.show {
-    display: block;
-    animation: appear .5s ease;
-}
-
-
-.section-title {
-    font-size: 22px;
-    margin-bottom: 8px;
-}
-
-.section-subtitle {
-    color: var(--muted);
-    font-size: 13px;
-    margin-bottom: 23px;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    width: 100%;
-    align-items: start;
-}
-
-
-
-
-/* Едва заметное движение */
-.card.best {
-    border-color: rgba(69,230,208,.5);
-    background: linear-gradient(140deg, #12302f, #101a29 65%);
-}
-
-.card.best::after {
-    content: "РЕКОМЕНДУЕМ";
-    position: absolute;
-    top: 17px;
-    right: 15px;
-    color: var(--cyan);
-    font-size: 9px;
-    letter-spacing: 1px;
-}
-
-.card-time {
-    font-size: 30px;
-    font-weight: 800;
-    margin: 12px 0;
-    letter-spacing: -1px;
-}
-
-.card-meta {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 15px;
-}
-
-.card-desc {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #b6c5d6;
-}
-
-.card-warning {
-    color: #ff7777;
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 14px;
-}
-
-/* Выбранная карточка */
-.card.selected {
-    border-color: var(--cyan);
-
-    box-shadow:
-        0 0 15px rgba(69, 230, 208, 0.2),
-        0 0 35px rgba(69, 230, 208, 0.12);
-
-    translate: 0 -8px;
-
-    transition:
-        translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.6s ease,
-        box-shadow 0.6s ease;
-}
-
-/* Кнопка выбора */
-.card-select {
-    display: block;
-    visibility: hidden;
-    width: 100%;
-    margin-top: 18px;
-    padding: 12px;
-    border-radius: 10px;
-
-    background: var(--cyan);
-    color: #07151a;
-
-    font-weight: 700;
-    font-size: 13px;
-
-    cursor: pointer;
-}
-
-.card.selected .card-select {
-    visibility: visible;
-}
-
-.card-select:hover {
-    background: #8ffff0;
-}
-
-.timer-panel {
-    margin-top: 20px;
-    padding: 25px;
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 17px;
-    text-align: center;
-}
-
-.timer-label {
-    color: var(--muted);
-    font-size: 12px;
-    letter-spacing: 1px;
-}
-
-.timer {
-    font-size: clamp(28px, 6vw, 42px);
-    color: var(--cyan);
-    font-weight: 800;
-    margin-top: 12px;
-    font-variant-numeric: tabular-nums;
-}
-
-.share {
-    display: block;
-    width: 100%;
-    margin-top: 18px;
-    padding: 16px;
-    border-radius: 12px;
-    color: white;
-    background: linear-gradient(100deg, #7454d9, #9b72ff);
-}
-
-.share:hover {
-    filter: brightness(1.15);
-    transform: translateY(-2px);
-}
-
-.note {
-    margin-top: 22px;
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 1.7;
-    text-align: center;
-}
-
-.notification-panel {
-    margin-top: 20px;
-    padding: 25px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 17px;
-}
-
-.notification-panel .section-title {
-    margin-bottom: 12px;
-}
-
-.notification-panel .card-desc {
-    margin-bottom: 15px;
-}
-
-footer {
-    margin-top: 85px;
-    text-align: center;
-    color: #52647a;
-    font-size: 11px;
-}
-
-/* Мобильная версия */
-@media(max-width: 600px) {
     header {
-        margin-bottom: 65px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 90px;
+    }
+
+    .logo {
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .logo span {
+        color: var(--cyan);
+    }
+
+    .status {
+        color: var(--cyan);
+        font-size: 11px;
+        letter-spacing: 2px;
+    }
+
+    .hero {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+
+    .tag {
+        color: var(--cyan);
+        font-size: 11px;
+        letter-spacing: 3px;
+        margin-bottom: 22px;
+    }
+
+    h1 {
+        font-size: clamp(30px, 6vw, 52px);
+        letter-spacing: -2px;
+        margin-bottom: 15px;
+    }
+
+    .subtitle {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .input-panel {
+        max-width: 560px;
+        margin: auto;
+        background: rgba(16,26,41,.85);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 27px;
+        box-shadow: 0 15px 60px #0005;
+    }
+
+    label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 12px;
     }
 
     .input-row {
-        flex-direction: column;
+        display: flex;
+        gap: 12px;
+    }
+
+    input {
+        min-width: 0;
+        flex: 1;
+        background: #080f1c;
+        border: 1px solid var(--border);
+        color: white;
+        padding: 16px;
+        border-radius: 12px;
+        font: inherit;
+        font-size: 22px;
+        outline: none;
+        color-scheme: dark;
+    }
+
+    input:focus {
+        border-color: var(--cyan);
+    }
+
+    button {
+        border: none;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+        transition: .2s;
     }
 
     .calculate {
-        padding: 16px;
+        background: var(--cyan);
+        color: #07151a;
+        padding: 0 23px;
+        border-radius: 12px;
     }
 
-    .cards {
-        grid-template-columns: 1fr;
+    .calculate:hover {
+        background: #8ffff0;
+        transform: translateY(-2px);
     }
 
-    .card.best::after {
-        font-size: 8px;
+    .advice {
+        margin: 28px auto 0;
+        max-width: 560px;
+        padding: 17px 20px;
+        background: rgba(152,117,255,.08);
+        border: 1px solid rgba(152,117,255,.2);
+        border-radius: 14px;
+        color: #c5b7ff;
+        font-size: 13px;
+        line-height: 1.6;
     }
-}
 
-/* Уменьшение движения по настройкам устройства */
-@media (prefers-reduced-motion: reduce) {
-    .card {
-        animation: none;
-        opacity: 1;
-        transform: none;
-        translate: none;
+    .advice strong {
+        color: var(--purple);
+    }
+
+    .results {
+        margin-top: 65px;
+        display: none;
     }
 
     .results.show {
-        animation: none;
-    }
-}
-
-
-/* Начальное состояние карточек */
-.card {
-    opacity: 0;
-    translate: 0 20px;
-}
-
-.card {
-    min-width: 0;
-    overflow-wrap: break-word;
-
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 17px;
-    padding: 22px;
-    position: relative;
-    overflow: hidden;
-
-    opacity: 0;
-    translate: 0 25px;
-
-    transition:
-        translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.6s ease,
-        box-shadow 0.6s ease;
-}
-
-.card.card-enter {
-    animation: cardEnter 2s ease-in-out both;
-    animation-delay: calc(var(--card-index) * 0.8s);
-}
-
-@keyframes cardEnter {
-    from {
-        opacity: 0;
+        display: block;
+        animation: appear .5s ease;
     }
 
-    to {
-        opacity: 1;
-    }
-}
 
-@keyframes cardDrift {
-    0%, 100% {
-        translate: 0 0;
+    .section-title {
+        font-size: 22px;
+        margin-bottom: 8px;
     }
 
-    25% {
-        translate: 1.5px -1.5px;
+    .section-subtitle {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 23px;
     }
 
-    50% {
-        translate: 0 -2px;
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+        align-items: start;
     }
 
-    75% {
-        translate: -1.5px -1px;
-    }
-}
 
-@media (hover: hover) {
-    .card:hover {
+
+
+    /* Едва заметное движение */
+    .card.best {
+        border-color: rgba(69,230,208,.5);
+        background: linear-gradient(140deg, #12302f, #101a29 65%);
+    }
+
+    .card.best::after {
+        content: "РЕКОМЕНДУЕМ";
+        position: absolute;
+        top: 17px;
+        right: 15px;
+        color: var(--cyan);
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .card-time {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 12px 0;
+        letter-spacing: -1px;
+    }
+
+    .card-meta {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    .card-desc {
+        font-size: 13px;
+        line-height: 1.6;
+        color: #b6c5d6;
+    }
+
+    .card-warning {
+        color: #ff7777;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 14px;
+    }
+
+    /* Выбранная карточка */
+    .card.selected {
         border-color: var(--cyan);
-        box-shadow: 0 10px 35px rgba(69, 230, 208, 0.15);
+
+        box-shadow:
+            0 0 15px rgba(69, 230, 208, 0.2),
+            0 0 35px rgba(69, 230, 208, 0.12);
+
+        translate: 0 -8px;
+        z-index: 2;
+
+        transition:
+            translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.6s ease,
+            box-shadow 0.6s ease;
     }
-}
 
-</style>
+    /* Кнопка выбора */
+    .card-select {
+        display: block;
+        visibility: hidden;
+        width: 100%;
+        margin-top: 18px;
+        padding: 12px;
+        border-radius: 10px;
+
+        background: var(--cyan);
+        color: #07151a;
+
+        font-weight: 700;
+        font-size: 13px;
+
+        cursor: pointer;
+    }
+
+    .card.selected .card-select {
+        visibility: visible;
+    }
+
+    .card-select:hover {
+        background: #8ffff0;
+    }
+
+    .timer-panel {
+        margin-top: 20px;
+        padding: 25px;
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        text-align: center;
+    }
+
+    .timer-label {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    .timer {
+        font-size: clamp(28px, 6vw, 42px);
+        color: var(--cyan);
+        font-weight: 800;
+        margin-top: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .share {
+        display: block;
+        width: 100%;
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 12px;
+        color: white;
+        background: linear-gradient(100deg, #7454d9, #9b72ff);
+    }
+
+    .share:hover {
+        filter: brightness(1.15);
+        transform: translateY(-2px);
+    }
+
+    .note {
+        margin-top: 22px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.7;
+        text-align: center;
+    }
+
+    .notification-panel {
+        margin-top: 20px;
+        padding: 25px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+    }
+
+    .notification-panel .section-title {
+        margin-bottom: 12px;
+    }
+
+    .notification-panel .card-desc {
+        margin-bottom: 15px;
+    }
+
+    footer {
+        margin-top: 85px;
+        text-align: center;
+        color: #52647a;
+        font-size: 11px;
+    }
+
+    /* Мобильная версия */
+    @media(max-width: 600px) {
+        header {
+            margin-bottom: 65px;
+        }
+
+        .input-row {
+            flex-direction: column;
+        }
+
+        .calculate {
+            padding: 16px;
+        }
+
+        .cards {
+            grid-template-columns: 1fr;
+        }
+
+        .card.best::after {
+            font-size: 8px;
+        }
+    }
+
+    /* Уменьшение движения по настройкам устройства */
+    @media (prefers-reduced-motion: reduce) {
+        .card {
+            animation: none;
+            opacity: 1;
+            transform: none;
+            translate: none;
+        }
+
+        .results.show {
+            animation: none;
+        }
+    }
+
+    .card {
+        min-width: 0;
+        overflow-wrap: break-word;
+
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        padding: 22px;
+        position: relative;
+        overflow: hidden;
+
+        opacity: 0;
+        translate: 0 25px;
+
+        transition:
+            translate 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.6s ease,
+            box-shadow 0.6s ease;
+    }
+
+    .card.card-enter {
+        animation: cardEnter 2s ease-in-out both;
+        animation-delay: calc(var(--card-index) * 0.8s);
+    }
+
+    @keyframes cardEnter {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes cardDrift {
+        0%, 100% {
+            translate: 0 0;
+        }
+
+        25% {
+            translate: 1.5px -1.5px;
+        }
+
+        50% {
+            translate: 0 -2px;
+        }
+
+        75% {
+            translate: -1.5px -1px;
+        }
+    }
+
+    @media (hover: hover) {
+        .card:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 10px 35px rgba(69, 230, 208, 0.15);
+        }
+    }
+
+    </style>
 
 
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#070b16">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#070b16">
 
-</head>
+    </head>
 
-<body>
-<div class="container">
+    <body>
+    <div class="container">
 
-<header>
-    <div class="logo">Sleep<span>Cycle</span></div>
-    <div class="status">● SYSTEM ONLINE</div>
-</header>
+    <header>
+        <div class="logo">Sleep<span>Cycle</span></div>
+        <div class="status">● SYSTEM ONLINE</div>
+    </header>
 
-<main>
-    <section class="hero">
-        <div class="tag">SLEEP ANALYSIS SYSTEM</div>
-        <h1>Во сколько тебе<br>вставать?</h1>
-        <p class="subtitle">
-            Укажи время пробуждения.<br>
-            Мы рассчитаем несколько вариантов времени отхода ко сну.
-        </p>
-    </section>
+    <main>
+        <section class="hero">
+            <div class="tag">SLEEP ANALYSIS SYSTEM</div>
+            <h1>Во сколько тебе<br>вставать?</h1>
+            <p class="subtitle">
+                Укажи время пробуждения.<br>
+                Мы рассчитаем несколько вариантов времени отхода ко сну.
+            </p>
+        </section>
 
-    <section class="input-panel">
-        <label for="wakeTime">ВРЕМЯ ПРОБУЖДЕНИЯ</label>
-        <div class="input-row">
-            <input type="time" id="wakeTime" value="07:00">
-            <button class="calculate" onclick="calculateSleep()">
-                Рассчитать
-            </button>
+        <section class="input-panel">
+            <label for="wakeTime">ВРЕМЯ ПРОБУЖДЕНИЯ</label>
+            <div class="input-row">
+                <input type="time" id="wakeTime" value="07:00">
+                <button class="calculate" onclick="calculateSleep()">
+                    Рассчитать
+                </button>
+            </div>
+        </section>
+
+        <div class="advice" id="advice">
+            <strong>СОВЕТ ДНЯ //</strong>
+            <span id="adviceText"></span>
         </div>
-    </section>
 
-    <div class="advice" id="advice">
-        <strong>СОВЕТ ДНЯ //</strong>
-        <span id="adviceText"></span>
-    </div>
-
-    <section class="results" id="results">
-        <h2 class="section-title">Твой график сна</h2>
-        <p class="section-subtitle">
-            Варианты рассчитаны от времени пробуждения.
-            В расчёте заложено 15 минут на засыпание.
-        </p>
-
-        <div class="cards" id="cards"></div>
-
-        <div class="timer-panel">
-            <div class="timer-label">ДО РЕКОМЕНДУЕМОГО ВРЕМЕНИ ОТБОЯ</div>
-            <div class="timer" id="timer">00:00:00</div>
-        </div>
-
-
-        <div class="notification-panel">
-            <div class="section-title">Уведомления</div>
-            <p class="card-desc">
-                SleepCycle будет напоминать тебе о подготовке ко сну
-                по рассчитанному расписанию.
+        <section class="results" id="results">
+            <h2 class="section-title">Твой график сна</h2>
+            <p class="section-subtitle">
+                Варианты рассчитаны от времени пробуждения.
+                В расчёте заложено 15 минут на засыпание.
             </p>
 
-            <button class="share" id="enableNotifications">
-                Включить уведомления
-            </button>
+            <div class="cards" id="cards"></div>
 
-            <p class="note" id="notificationStatus">
-                Уведомления пока выключены
-            </p>
-        </div>
-
-
-        <button class="share" onclick="shareSchedule()">
-            ↗ Поделиться графиком
-        </button>
-
-        <p class="note">
-            Расчёт циклов по 90 минут является приблизительным.
-            Индивидуальная продолжительность циклов сна различается.
-            Подросткам обычно рекомендуется спать 8–10 часов.
-        </p>
-    </section>
-</main>
-
-<footer>
-    SLEEPCYCLE © 2026 · FIND YOUR RHYTHM
-</footer>
-
-</div>
-
-<script>
-const adviceList = [
-    "Постарайся ложиться и вставать примерно в одно время каждый день.",
-    "Приглуши свет перед сном: яркое освещение может мешать засыпанию.",
-    "Проветри комнату перед сном и поддерживай комфортную температуру.",
-    "Убери телефон хотя бы за 30–60 минут до сна, если он тебя отвлекает.",
-    "Избегай кофеина во второй половине дня.",
-    "Не забывай про отдых: регулярный сон помогает восстановиться."
-];
-
-const adviceText = document.getElementById("adviceText");
-adviceText.textContent =
-    adviceList[Math.floor(Math.random() * adviceList.length)];
-
-let timerInterval = null;
-let currentSchedule = [];
-
-// Восстанавливаем последнее время пробуждения
-const savedWakeTime = localStorage.getItem("sleepcycleWakeTime");
-
-if (savedWakeTime) {
-    document.getElementById("wakeTime").value = savedWakeTime;
-}
-
-function formatTime(totalMinutes) {
-    totalMinutes = (totalMinutes + 1440) % 1440;
-
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-
-    return String(hours).padStart(2, "0") + ":" +
-           String(minutes).padStart(2, "0");
-}
-
-
-function calculateSleep() {
-    const input = document.getElementById("wakeTime").value;
-
-    if (!input) {
-        alert("Сначала укажи время пробуждения.");
-        return;
-    }
-
-    const [hours, minutes] = input.split(":").map(Number);
-
-    const now = new Date();
-    const wake = new Date(now);
-
-    wake.setHours(hours, minutes, 0, 0);
-
-    if (wake <= now) {
-        wake.setDate(wake.getDate() + 1);
-    }
-
-
-const cycles = [6, 5, 4, 3, 2, 1];
-
-const possibleBedtimes = cycles
-    .map(count => {
-        const sleepMinutes = count * 90;
-        const bedtime = new Date(
-            wake.getTime() - (sleepMinutes + 15) * 60000
-        );
-
-        return {
-            cycles: count,
-            bedtime: bedtime,
-            duration: sleepMinutes / 60
-        };
-    })
-    .filter(item => item.bedtime > now)
-    .sort((a, b) => a.bedtime - b.bedtime);
-
-// Заполняем расписание
-currentSchedule = possibleBedtimes.map(item => ({
-    cycles: item.cycles,
-    bedtime: item.bedtime.toLocaleTimeString("ru-RU", {
-        hour: "2-digit",
-        minute: "2-digit"
-    }),
-    bedtimeTimestamp: item.bedtime.getTime(),
-    duration: item.duration,
-    description: "Около " + item.duration + " часов сна."
-}));
-
-const cards = document.getElementById("cards");
-cards.innerHTML = "";
-
-if (currentSchedule.length === 0) {
-    cards.innerHTML = `
-        <p class="card-desc">
-            Все рассчитанные варианты уже прошли.
-            Постарайся лечь спать как можно скорее.
-        </p>
-    `;
-
-    document.getElementById("timer").textContent = "00:00:00";
-} else {
-
-    currentSchedule.forEach(item => {
-        const card = document.createElement("article");
-
-        card.className = "card" +
-            (item.duration >= 8 && item.duration <= 10 ? " best" : "");
-
-        card.innerHTML = `
-            <div class="card-meta">
-                ${item.cycles} циклов · ${item.duration} часов сна
+            <div class="timer-panel">
+                <div class="timer-label">ДО РЕКОМЕНДУЕМОГО ВРЕМЕНИ ОТБОЯ</div>
+                <div class="timer" id="timer">00:00:00</div>
             </div>
 
-            <div class="card-time">${item.bedtime}</div>
 
-            <div class="card-desc">${item.description}</div>
+            <div class="notification-panel">
+                <div class="section-title">Уведомления</div>
+                <p class="card-desc">
+                    SleepCycle будет напоминать тебе о подготовке ко сну
+                    по рассчитанному расписанию.
+                </p>
 
-            <button class="card-select" type="button">
-                Выбрать
+                <button class="share" id="enableNotifications">
+                    Включить уведомления
+                </button>
+
+                <p class="note" id="notificationStatus">
+                    Уведомления пока выключены
+                </p>
+            </div>
+
+
+            <button class="share" onclick="shareSchedule()">
+                ↗ Поделиться графиком
             </button>
 
-            ${item.duration < 8 ? `
-                <div class="card-warning">
-                    ${item.cycles <= 2
-                        ? "Очень не рекомендуется"
-                        : "Недостаточно сна"}
-                </div>
-            ` : ""}
-        `;
+            <p class="note">
+                Расчёт циклов по 90 минут является приблизительным.
+                Индивидуальная продолжительность циклов сна различается.
+                Подросткам обычно рекомендуется спать 8–10 часов.
+            </p>
+        </section>
+    </main>
 
-        cards.appendChild(card);
+    <footer>
+        SLEEPCYCLE © 2026 · FIND YOUR RHYTHM
+    </footer>
 
-        const selectButton = card.querySelector(".card-select");
+    </div>
 
-        card.addEventListener("click", () => {
-            document.querySelectorAll(".card").forEach(otherCard => {
-                otherCard.classList.remove("selected");
-            });
+    <script>
+    const adviceList = [
+        "Постарайся ложиться и вставать примерно в одно время каждый день.",
+        "Приглуши свет перед сном: яркое освещение может мешать засыпанию.",
+        "Проветри комнату перед сном и поддерживай комфортную температуру.",
+        "Убери телефон хотя бы за 30–60 минут до сна, если он тебя отвлекает.",
+        "Избегай кофеина во второй половине дня.",
+        "Не забывай про отдых: регулярный сон помогает восстановиться."
+    ];
 
-            card.classList.add("selected");
-        });
+    const adviceText = document.getElementById("adviceText");
+    adviceText.textContent =
+        adviceList[Math.floor(Math.random() * adviceList.length)];
 
-        selectButton.addEventListener("click", event => {
-            event.stopPropagation();
+    let timerInterval = null;
+    let currentSchedule = [];
 
-            document.querySelectorAll(".card").forEach(otherCard => {
-                otherCard.classList.remove("selected");
-            });
+    // Восстанавливаем последнее время пробуждения
+    const savedWakeTime = localStorage.getItem("sleepcycleWakeTime");
 
-            card.classList.add("selected");
-
-            startTimer(item.bedtimeTimestamp);
-
-            document.querySelector(".timer-label").textContent =
-                "ДО ВЫБРАННОГО ВРЕМЕНИ ОТБОЯ";
-
-            document.querySelectorAll(".card-select").forEach(button => {
-                button.textContent = "Выбрать";
-            });
-
-            selectButton.textContent = "Выбрано ✓";
-        });
-
-        requestAnimationFrame(() => {
-            card.classList.add("card-enter");
-        });
-    });
-
-    startTimer(currentSchedule[0].bedtimeTimestamp);
-}
-
-    
-
-    document.getElementById("results").classList.add("show");
-
-    document.getElementById("results").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-
-    localStorage.setItem("sleepcycleWakeTime", input);
-
-    localStorage.setItem(
-        "sleepcycleSchedule",
-        JSON.stringify(currentSchedule)
-    );
-
-}
-
-// Таймер до ближайшего подходящего времени сна
-
-function startTimer(targetTimestamp) {
-    if (timerInterval) {
-        clearInterval(timerInterval);
+    if (savedWakeTime) {
+        document.getElementById("wakeTime").value = savedWakeTime;
     }
 
-    function update() {
-        const difference = targetTimestamp - Date.now();
+    function formatTime(totalMinutes) {
+        totalMinutes = (totalMinutes + 1440) % 1440;
 
-        if (difference <= 0) {
-            clearInterval(timerInterval);
-            timerInterval = null;
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
 
-            document.getElementById("timer").textContent = "00:00:00";
+        return String(hours).padStart(2, "0") + ":" +
+            String(minutes).padStart(2, "0");
+    }
 
-            calculateSleep();
+
+    function calculateSleep() {
+        const input = document.getElementById("wakeTime").value;
+
+        if (!input) {
+            alert("Сначала укажи время пробуждения.");
             return;
         }
 
-        const hours = Math.floor(difference / 3600000);
-        const minutes = Math.floor(
-            (difference % 3600000) / 60000
-        );
-        const seconds = Math.floor(
-            (difference % 60000) / 1000
-        );
+        const [hours, minutes] = input.split(":").map(Number);
 
-        document.getElementById("timer").textContent =
-            [hours, minutes, seconds]
-                .map(value => String(value).padStart(2, "0"))
-                .join(":");
-    }
+        const now = new Date();
+        const wake = new Date(now);
 
-    update();
-    timerInterval = setInterval(update, 1000);
-}
+        wake.setHours(hours, minutes, 0, 0);
+
+        if (wake <= now) {
+            wake.setDate(wake.getDate() + 1);
+        }
 
 
+    const cycles = [6, 5, 4, 3, 2, 1];
 
-// Пересчёт при изменении времени пробуждения
-document.getElementById("wakeTime").addEventListener("change", () => {
-    if (document.getElementById("results").classList.contains("show")) {
-        calculateSleep();
-    }
-});
+    const possibleBedtimes = cycles
+        .map(count => {
+            const sleepMinutes = count * 90;
+            const bedtime = new Date(
+                wake.getTime() - (sleepMinutes + 15) * 60000
+            );
 
-// Проверка расписания при возвращении на страницу
-document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible") return;
+            return {
+                cycles: count,
+                bedtime: bedtime,
+                duration: sleepMinutes / 60
+            };
+        })
+        .filter(item => item.bedtime > now)
+        .sort((a, b) => a.bedtime - b.bedtime);
 
-    if (!document.getElementById("results").classList.contains("show")) {
-        return;
-    }
+    // Заполняем расписание
+    currentSchedule = possibleBedtimes.map(item => ({
+        cycles: item.cycles,
+        bedtime: item.bedtime.toLocaleTimeString("ru-RU", {
+            hour: "2-digit",
+            minute: "2-digit"
+        }),
+        bedtimeTimestamp: item.bedtime.getTime(),
+        duration: item.duration,
+        description: "Около " + item.duration + " часов сна."
+    }));
 
-    const nextBedtime = currentSchedule[0]?.bedtimeTimestamp;
+    const cards = document.getElementById("cards");
+    cards.innerHTML = "";
 
-    if (nextBedtime && nextBedtime <= Date.now()) {
-        calculateSleep();
-    }
-});
+    if (currentSchedule.length === 0) {
+        cards.innerHTML = `
+            <p class="card-desc">
+                Все рассчитанные варианты уже прошли.
+                Постарайся лечь спать как можно скорее.
+            </p>
+        `;
 
+        document.getElementById("timer").textContent = "00:00:00";
+    } else {
 
-async function shareSchedule() {
-    if (!currentSchedule.length) return;
+        currentSchedule.forEach(item => {
+            const card = document.createElement("article");
 
-    const canvas = document.createElement("canvas");
-    canvas.width = 1000;
-    canvas.height = 700;
+            card.className = "card" +
+                (item.duration >= 8 && item.duration <= 10 ? " best" : "");
 
-    const ctx = canvas.getContext("2d");
+            card.innerHTML = `
+                <div class="card-meta">
+                    ${item.cycles} циклов · ${item.duration} часов сна
+                </div>
 
-    ctx.fillStyle = "#080d16";
-    ctx.fillRect(0, 0, 1000, 700);
+                <div class="card-time">${item.bedtime}</div>
 
-    ctx.fillStyle = "#45e6d0";
-    ctx.font = "bold 28px Arial";
-    ctx.fillText("SleepCycle", 65, 75);
+                <div class="card-desc">${item.description}</div>
 
-    ctx.fillStyle = "#edf5ff";
-    ctx.font = "bold 42px Arial";
-    ctx.fillText("Твой график сна", 65, 155);
+                <button class="card-select" type="button">
+                    Выбрать
+                </button>
 
-    ctx.fillStyle = "#8293a8";
-    ctx.font = "22px Arial";
-    ctx.fillText("Время пробуждения рассчитано по твоему графику", 65, 200);
+                ${item.duration < 8 ? `
+                    <div class="card-warning">
+                        ${item.cycles <= 2
+                            ? "Очень не рекомендуется"
+                            : "Недостаточно сна"}
+                    </div>
+                ` : ""}
+            `;
 
-    currentSchedule.forEach((item, index) => {
-        const y = 250 + index * 95;
+            cards.appendChild(card);
 
-        ctx.fillStyle = index === 0 ? "#12302f" : "#101a29";
-        ctx.fillRect(65, y, 870, 76);
+            const selectButton = card.querySelector(".card-select");
 
-        ctx.fillStyle = index === 0 ? "#45e6d0" : "#edf5ff";
-        ctx.font = "bold 30px Arial";
-        ctx.fillText(item.bedtime, 90, y + 48);
+            card.addEventListener("click", () => {
+                document.querySelectorAll(".card").forEach(otherCard => {
+                    otherCard.classList.remove("selected");
+                });
 
-        ctx.fillStyle = "#8293a8";
-        ctx.font = "20px Arial";
-        ctx.fillText(
-            item.cycles + " циклов · " + item.duration + " часов",
-            300, y + 45
-        );
-    });
+                card.classList.add("selected");
+            });
 
-    ctx.fillStyle = "#8293a8";
-    ctx.font = "16px Arial";
-    ctx.fillText("Циклы сна приблизительны. Подросткам рекомендуется 8–10 часов сна.", 65, 665);
+            selectButton.addEventListener("click", event => {
+                event.stopPropagation();
 
-    canvas.toBlob(async blob => {
-        const file = new File([blob], "sleepcycle.png", {
-            type: "image/png"
+                document.querySelectorAll(".card").forEach(otherCard => {
+                    otherCard.classList.remove("selected");
+                });
+
+                card.classList.add("selected");
+
+                startTimer(item.bedtimeTimestamp);
+
+                document.querySelector(".timer-label").textContent =
+                    "ДО ВЫБРАННОГО ВРЕМЕНИ ОТБОЯ";
+
+                document.querySelectorAll(".card-select").forEach(button => {
+                    button.textContent = "Выбрать";
+                });
+
+                selectButton.textContent = "Выбрано ✓";
+            });
+
+            requestAnimationFrame(() => {
+                card.classList.add("card-enter");
+            });
         });
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-                await navigator.share({
-                    title: "Мой график сна",
-                    files: [file]
-                });
-            } catch (error) {
-                if (error.name !== "AbortError") {
-                    downloadImage(blob);
-                }
-            }
-        } else {
-            downloadImage(blob);
-        }
-    }, "image/png");
-}
-
-function downloadImage(blob) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "sleepcycle.png";
-    link.click();
-
-    URL.revokeObjectURL(url);
-}
-
-// Проверяем актуальность расписания при загрузке
-window.addEventListener("load", () => {
-    const savedSchedule = localStorage.getItem("sleepcycleSchedule");
-
-    if (savedSchedule && savedWakeTime) {
-        calculateSleep();
+        startTimer(currentSchedule[0].bedtimeTimestamp);
     }
-});
 
-</script>
+        
+
+        document.getElementById("results").classList.add("show");
+
+        document.getElementById("results").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+        localStorage.setItem("sleepcycleWakeTime", input);
+
+        localStorage.setItem(
+            "sleepcycleSchedule",
+            JSON.stringify(currentSchedule)
+        );
+
+    }
+
+    // Таймер до ближайшего подходящего времени сна
+
+    function startTimer(targetTimestamp) {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+
+        function update() {
+            const difference = targetTimestamp - Date.now();
+
+            if (difference <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+
+                document.getElementById("timer").textContent = "00:00:00";
+
+                calculateSleep();
+                return;
+            }
+
+            const hours = Math.floor(difference / 3600000);
+            const minutes = Math.floor(
+                (difference % 3600000) / 60000
+            );
+            const seconds = Math.floor(
+                (difference % 60000) / 1000
+            );
+
+            document.getElementById("timer").textContent =
+                [hours, minutes, seconds]
+                    .map(value => String(value).padStart(2, "0"))
+                    .join(":");
+        }
+
+        update();
+        timerInterval = setInterval(update, 1000);
+    }
 
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("SleepCycle PWA ready"))
-      .catch(error => console.error("SW error:", error));
-  });
-}
-</script>
+
+    // Пересчёт при изменении времени пробуждения
+    document.getElementById("wakeTime").addEventListener("change", () => {
+        if (document.getElementById("results").classList.contains("show")) {
+            calculateSleep();
+        }
+    });
+
+    // Проверка расписания при возвращении на страницу
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") return;
+
+        if (!document.getElementById("results").classList.contains("show")) {
+            return;
+        }
+
+        const nextBedtime = currentSchedule[0]?.bedtimeTimestamp;
+
+        if (nextBedtime && nextBedtime <= Date.now()) {
+            calculateSleep();
+        }
+    });
+
+
+    async function shareSchedule() {
+        if (!currentSchedule.length) return;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 1000;
+        canvas.height = 700;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#080d16";
+        ctx.fillRect(0, 0, 1000, 700);
+
+        ctx.fillStyle = "#45e6d0";
+        ctx.font = "bold 28px Arial";
+        ctx.fillText("SleepCycle", 65, 75);
+
+        ctx.fillStyle = "#edf5ff";
+        ctx.font = "bold 42px Arial";
+        ctx.fillText("Твой график сна", 65, 155);
+
+        ctx.fillStyle = "#8293a8";
+        ctx.font = "22px Arial";
+        ctx.fillText("Время пробуждения рассчитано по твоему графику", 65, 200);
+
+        currentSchedule.forEach((item, index) => {
+            const y = 250 + index * 95;
+
+            ctx.fillStyle = index === 0 ? "#12302f" : "#101a29";
+            ctx.fillRect(65, y, 870, 76);
+
+            ctx.fillStyle = index === 0 ? "#45e6d0" : "#edf5ff";
+            ctx.font = "bold 30px Arial";
+            ctx.fillText(item.bedtime, 90, y + 48);
+
+            ctx.fillStyle = "#8293a8";
+            ctx.font = "20px Arial";
+            ctx.fillText(
+                item.cycles + " циклов · " + item.duration + " часов",
+                300, y + 45
+            );
+        });
+
+        ctx.fillStyle = "#8293a8";
+        ctx.font = "16px Arial";
+        ctx.fillText("Циклы сна приблизительны. Подросткам рекомендуется 8–10 часов сна.", 65, 665);
+
+        canvas.toBlob(async blob => {
+            const file = new File([blob], "sleepcycle.png", {
+                type: "image/png"
+            });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        title: "Мой график сна",
+                        files: [file]
+                    });
+                } catch (error) {
+                    if (error.name !== "AbortError") {
+                        downloadImage(blob);
+                    }
+                }
+            } else {
+                downloadImage(blob);
+            }
+        }, "image/png");
+    }
+
+    function downloadImage(blob) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "sleepcycle.png";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+
+    // Проверяем актуальность расписания при загрузке
+    window.addEventListener("load", () => {
+        const savedSchedule = localStorage.getItem("sleepcycleSchedule");
+
+        if (savedSchedule && savedWakeTime) {
+            calculateSleep();
+        }
+    });
+
+    </script>
+
+
+    <script>
+    if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+        .then(() => console.log("SleepCycle PWA ready"))
+        .catch(error => console.error("SW error:", error));
+    });
+    }
+    </script>
 
 
 
-</body>
-</html>
+    </body>
+    </html>
