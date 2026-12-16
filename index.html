@@ -194,32 +194,7 @@ button {
     width: 100%;
 }
 
-.card {
-    min-width: 0;
-    overflow-wrap: break-word;
-}
 
-/* Карточки сна */
-.card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 17px;
-    padding: 22px;
-    position: relative;
-    overflow: hidden;
-
-    opacity: 0;
-    animation:
-        cardReveal 1.8s ease forwards,
-        cardOrbit 12s ease-in-out infinite;
-
-    transition:
-        border-color .4s ease,
-        box-shadow .4s ease,
-        transform .4s ease;
-}
-
-/* Очерёдность появления */
 
 
 /* Едва заметное движение */
@@ -418,15 +393,29 @@ footer {
     translate: 0 20px;
 }
 
-/* Запуск анимации */
-.card.card-enter {
-    animation:
-        cardEnter 2s ease-in-out both,
-        cardDrift 12s ease-in-out infinite;
+.card {
+    min-width: 0;
+    overflow-wrap: break-word;
 
-    animation-delay:
-        calc(var(--card-index) * 0.8s),
-        calc(var(--card-index) * 0.8s + 1.2s);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+
+    opacity: 0;
+    translate: 0 25px;
+
+    transition:
+        translate 0.7s ease-in-out,
+        border-color 0.6s ease,
+        box-shadow 0.6s ease;
+}
+
+.card.card-enter {
+    animation: cardEnter 2s ease-in-out both;
+    animation-delay: calc(var(--card-index) * 0.8s);
 }
 
 @keyframes cardEnter {
