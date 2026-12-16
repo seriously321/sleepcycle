@@ -264,6 +264,40 @@ button {
     margin-top: 14px;
 }
 
+/* Выбранная карточка */
+.card.selected {
+    border-color: var(--cyan);
+    box-shadow:
+        0 0 15px rgba(69, 230, 208, 0.2),
+        0 0 35px rgba(69, 230, 208, 0.12);
+
+    transform: translateY(-8px);
+}
+
+/* Кнопка выбора */
+.card-select {
+    display: none;
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 10px;
+
+    background: var(--cyan);
+    color: #07151a;
+
+    font-weight: 700;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.card.selected .card-select {
+    display: block;
+}
+
+.card-select:hover {
+    background: #8ffff0;
+}
 
 .timer-panel {
     margin-top: 20px;
@@ -586,6 +620,7 @@ const possibleBedtimes = cycles
             duration: sleepMinutes / 60
         };
     })
+    
     .filter(item => item.bedtime > now)
     .sort((a, b) => a.bedtime - b.bedtime);
     const cards = document.getElementById("cards");
